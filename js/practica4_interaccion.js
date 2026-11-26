@@ -11,8 +11,8 @@ const dedos = manoGrupo.children.filter((objeto) => objeto.isGroup);
 const dedoIzq = dedos[0];
 const dedoDer = dedos[1];
 
-const posicionInicialDedoIzq = dedoIzq.position.x;
-const posicionInicialDedoDer = dedoDer.position.x;
+const posicionInicialDedoIzq = dedoIzq.position.z;
+const posicionInicialDedoDer = dedoDer.position.z;
 
 // Constantes para que sea fácil cambiar la velocidad y evitar que el robot se salga del suelo.
 const VELOCIDAD_ROBOT = 90;
@@ -83,8 +83,8 @@ function applyPose() {
   manoGrupo.rotation.z = THREE.MathUtils.degToRad(controles.giroPinza);
 
   // Para abrir la pinza desplazo los dos dedos la misma cantidad, pero en direcciones contrarias.
-  dedoIzq.position.x = posicionInicialDedoIzq - controles.aperturaPinza;
-  dedoDer.position.x = posicionInicialDedoDer + controles.aperturaPinza;
+  dedoIzq.position.z = posicionInicialDedoIzq - controles.aperturaPinza;
+  dedoDer.position.z = posicionInicialDedoDer + controles.aperturaPinza;
 }
 
 function setWireframe(activado) {

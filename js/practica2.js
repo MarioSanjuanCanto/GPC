@@ -84,7 +84,7 @@ function loadScene() {
 
   //___ 3.3 Mano ___
   const mano = createCylinder(15, 15, 40, 0x527a97, 32)
-  mano.rotation.z = THREE.MathUtils.degToRad(90);
+  mano.rotation.x = THREE.MathUtils.degToRad(90);
   mano.position.y = disco.position.y + 80
   scene.add(mano)
 
@@ -94,19 +94,15 @@ function loadScene() {
   //___ 4.1 Pinza Izq ___
   const dedoIzq = new THREE.Group();
   dedoIzq.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoIzq.position.y = mano.position.y
-  dedoIzq.position.x -= mano.geometry.parameters.height / 4
-  dedoIzq.rotation.x = THREE.MathUtils.degToRad(90);
+  dedoIzq.position.set(13, mano.position.y, -7.5);
 
   scene.add(dedoIzq);
 
   //___ 4.2 Pinza Der ___
   const dedoDer = new THREE.Group();
   dedoDer.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoDer.position.y = mano.position.y
-  dedoDer.position.x += mano.geometry.parameters.height / 4
-  dedoDer.rotation.x = THREE.MathUtils.degToRad(90);
-  dedoDer.rotation.y = THREE.MathUtils.degToRad(180);
+  dedoDer.position.set(13, mano.position.y, 7.5);
+  dedoDer.rotation.x = Math.PI;
   scene.add(dedoDer);
 
 
@@ -178,30 +174,26 @@ function createSphere(radius, color, segments = 32) {
 
 
 function createSoportePinza(color) {
-  // Tramo recto: 4 de grosor (X), 20 de alto y 19 de largo (Z).
-  const geometry = new THREE.BoxGeometry(4, 20, 19);
+  const geometry = new THREE.BoxGeometry(20, 19, 4);
   const material = new THREE.MeshBasicMaterial({ color });
   const soporte = new THREE.Mesh(geometry, material);
-  // El dedo completo va de y = 0 a y = -38.
-  soporte.position.y = -20 / 2;
+  soporte.position.x = 20 / 2;
   return soporte;
 }
 
 function createCunaPinza(color) {
-  // 19 de largo en Z; la punta se estrecha y se desplaza hacia +X.
-  // En X pasa de [-2, 2] (ancho 4) a [1, 3] (ancho 2).
-  const A = [-2, -20, 9.5], B = [2, -20, 9.5];
-  const C = [3, -38, 9.5], D = [1, -38, 9.5];
-  const E = [-2, -20, -9.5], F = [2, -20, -9.5];
-  const G = [3, -38, -9.5], H = [1, -38, -9.5];
+  const A = [20, 9.5, 2], B = [20, -9.5, 2];
+  const C = [38, -9.5, 3], D = [38, 9.5, 3];
+  const E = [20, 9.5, -2], F = [20, -9.5, -2];
+  const G = [38, -9.5, 1], H = [38, 9.5, 1];
 
   const triangulos = [
-    [A, D, C], [A, C, B], // delante
-    [E, F, G], [E, G, H], // detrás
-    [A, E, H], [A, H, D], // izquierda
-    [B, C, G], [B, G, F], // derecha
-    [A, B, F], [A, F, E], // arriba
-    [D, H, G], [D, G, C]  // abajo
+    [A, B, C], [A, C, D], // frontal: +Z
+    [E, H, G], [E, G, F], // trasera: -Z
+    [A, E, F], [A, F, B], // unión con el soporte: -X
+    [D, C, G], [D, G, H], // punta: +X
+    [A, D, H], [A, H, E], // superior: +Y
+    [B, F, G], [B, G, C]  // inferior: -Y
   ];
 
   const vertices = [];
