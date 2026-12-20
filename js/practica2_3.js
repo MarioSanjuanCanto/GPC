@@ -123,11 +123,15 @@ function loadScene() {
 
   //______ 4 Pinza del robot ______
 
+  // Los dedos parten del eje de la mano. Con apertura 15 queda una unidad
+  // de solape con el cilindro en cada extremo (20 - (6 + 15 - 2) = 1).
+  const separacionInicial = 6;
+
   //___ 4.1 Pinza Izq ___
   const dedoIzq = new THREE.Group();
   dedoIzq.name = "dedoIzq";
   dedoIzq.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoIzq.position.set(13, mano.position.y, -7.5);
+  dedoIzq.position.set(0, mano.position.y, -separacionInicial);
 
   scene.add(dedoIzq);
 
@@ -135,7 +139,7 @@ function loadScene() {
   const dedoDer = new THREE.Group();
   dedoDer.name = "dedoDer";
   dedoDer.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoDer.position.set(13, mano.position.y, 7.5);
+  dedoDer.position.set(0, mano.position.y, separacionInicial);
   // El segundo dedo es la transformación simétrica del primero.
   dedoDer.rotation.x = Math.PI;
   scene.add(dedoDer);
@@ -210,21 +214,20 @@ function createSphere(radius, color, segments = 32) {
 
 
 function createSoportePinza(color) {
-  // Dedo colocado de canto: 20 de largo (X), 19 de alto (Y) y 4 de grosor (Z).
-  const geometry = new THREE.BoxGeometry(20, 19, 4);
+  // El soporte ocupa la primera mitad de los 38 de largo del dedo.
+  const geometry = new THREE.BoxGeometry(19, 20, 4);
   const material = new THREE.MeshBasicMaterial({ color });
   const soporte = new THREE.Mesh(geometry, material);
-  soporte.position.x = 20 / 2;
+  soporte.position.x = 19 / 2;
   return soporte;
 }
 
 function createCunaPinza(color) {
-  // La cuña mantiene 19 de altura y reduce su grosor de 4 a 2 en Z.
-  // La punta se desplaza hacia el dedo opuesto para formar la pinza.
-  const A = [20, 9.5, 2], B = [20, -9.5, 2];
-  const C = [38, -9.5, 3], D = [38, 9.5, 3];
-  const E = [20, 9.5, -2], F = [20, -9.5, -2];
-  const G = [38, -9.5, 1], H = [38, 9.5, 1];
+  // La cuña pasa de 20 × 4 a 10 × 2 y mantiene plana la cara de agarre (Z = 2).
+  const A = [19, 10, 2], B = [19, -10, 2];
+  const C = [38, -5, 2], D = [38, 5, 2];
+  const E = [19, 10, -2], F = [19, -10, -2];
+  const G = [38, -5, 0], H = [38, 5, 0];
 
   // Los vértices de cada triángulo están en sentido antihorario vistos
   // desde fuera. Así las normales apuntan al exterior y Three.js no elimina

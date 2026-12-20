@@ -91,17 +91,21 @@ function loadScene() {
 
   //______ 4 Pinza del robot ______
 
+  // Los dedos parten del eje de la mano. Con apertura 15 queda una unidad
+  // de solape con el cilindro en cada extremo (20 - (6 + 15 - 2) = 1).
+  const separacionInicial = 6;
+
   //___ 4.1 Pinza Izq ___
   const dedoIzq = new THREE.Group();
   dedoIzq.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoIzq.position.set(13, mano.position.y, -7.5);
+  dedoIzq.position.set(0, mano.position.y, -separacionInicial);
 
   scene.add(dedoIzq);
 
   //___ 4.2 Pinza Der ___
   const dedoDer = new THREE.Group();
   dedoDer.add(createSoportePinza(0x8bd0e2), createCunaPinza(0x3e91b5));
-  dedoDer.position.set(13, mano.position.y, 7.5);
+  dedoDer.position.set(0, mano.position.y, separacionInicial);
   dedoDer.rotation.x = Math.PI;
   scene.add(dedoDer);
 
@@ -174,18 +178,19 @@ function createSphere(radius, color, segments = 32) {
 
 
 function createSoportePinza(color) {
-  const geometry = new THREE.BoxGeometry(20, 19, 4);
+  const geometry = new THREE.BoxGeometry(19, 20, 4);
   const material = new THREE.MeshBasicMaterial({ color });
   const soporte = new THREE.Mesh(geometry, material);
-  soporte.position.x = 20 / 2;
+  soporte.position.x = 19 / 2;
   return soporte;
 }
 
 function createCunaPinza(color) {
-  const A = [20, 9.5, 2], B = [20, -9.5, 2];
-  const C = [38, -9.5, 3], D = [38, 9.5, 3];
-  const E = [20, 9.5, -2], F = [20, -9.5, -2];
-  const G = [38, -9.5, 1], H = [38, 9.5, 1];
+  // La cuña pasa de 20 × 4 a 10 × 2 y mantiene plana la cara de agarre (Z = 2).
+  const A = [19, 10, 2], B = [19, -10, 2];
+  const C = [38, -5, 2], D = [38, 5, 2];
+  const E = [19, 10, -2], F = [19, -10, -2];
+  const G = [38, -5, 0], H = [38, 5, 0];
 
   const triangulos = [
     [A, B, C], [A, C, D], // frontal: +Z
